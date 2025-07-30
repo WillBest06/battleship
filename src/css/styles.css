@@ -6,10 +6,9 @@
   grid-template-rows: repeat(10, 1fr);
 }
 
-.square {
-  width: 100%;
-  height: 50px;
-  outline: 1px solid black;
+.boards-container {
+  display: flex;
+  justify-content: space-around;
 }
 
 .row {
@@ -17,15 +16,33 @@
   grid-template-columns: repeat(10, 1fr);
 }
 
+.square {
+  width: 100%;
+  height: 50px;
+  outline: 1px solid black;
+}
+
+.square:hover {
+  cursor: pointer;
+}
+
+.square.hit,
+.square.miss {
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .square.hit {
-  background-color: green;
+  color: green;
 }
 
 .square.miss {
-  background-color: red;
+  color: red;
 }
 
-.square.occupied {
+.square.has-ship {
   background-color: navy;
 }
 

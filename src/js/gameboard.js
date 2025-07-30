@@ -1,152 +1,15 @@
-import Ship from "./ship.js";
-
 class Gameboard {
   constructor() {
-    const noShip = { occupant: null, isHit: false };
-
-    this._grid = [
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-    ];
-    this._ships = [];
-  }
-  placeShip(coordinate, size, direction) {
-    if (!/^[A-J](10|[1-9])$/.test(coordinate))
-      throw new Error("Invalid coordinate");
-
-    let [yIndex, xIndex] = this.getCoordinateIndeces(coordinate);
-
-    const newShip = new Ship(size);
-
-    for (let i = 0; i < size; i++) {
-      this._grid[yIndex][xIndex] = { occupant: newShip, isHit: false };
-
-      if (direction === "y") {
-        yIndex++;
-      } else if ((direction = "x")) {
-        xIndex++;
+    this._grid = [];
+    for (let y = 0; y < 10; y++) {
+      const row = [];
+      for (let x = 0; x < 10; x++) {
+        // creates a new object for each cell so that they are not shared references
+        row.push({ occupant: null, isHit: false });
       }
+      this._grid.push(row);
     }
-
-    this._ships.push(newShip);
+    this._ships = [];
   }
 
   receiveAttack(coordinate) {
@@ -214,6 +77,49 @@ class Gameboard {
     });
 
     return shipsSunk;
+  }
+
+  canPlaceShip(x, y, axis, length) {
+    if (!this.isInBounds(x, y, axis, length)) return false;
+
+    for (let i = 0; i < length; i++) {
+      if (this.hasNeighbours(x, y)) return false;
+      axis === "y" ? y++ : x++;
+    }
+
+    return true;
+  }
+
+  hasNeighbours(xCoord, yCoord) {
+    // loops start at coord - 1 to check square before in current axis
+
+    yCoord = Number(yCoord);
+    xCoord = Number(xCoord);
+
+    for (let rowIndex = yCoord - 1; rowIndex <= yCoord + 1; rowIndex++) {
+      for (let colIndex = xCoord - 1; colIndex <= xCoord + 1; colIndex++) {
+        try {
+          if (rowIndex === yCoord && colIndex === xCoord) continue; // square cannot be own neighbour
+          if (this._grid[rowIndex][colIndex]["occupant"] !== null) return true;
+        } catch {
+          continue;
+        }
+      }
+    }
+  }
+
+  isInBounds(x, y, axis, length) {
+    const maxIndex = 9;
+
+    if (axis === "x") {
+      if (Number(x) + length - 1 <= maxIndex) return true; // -1 excludes the starting square
+    }
+
+    if (axis === "y") {
+      if (Number(y) + length - 1 <= maxIndex) return true;
+    }
+
+    return false;
   }
 }
 
