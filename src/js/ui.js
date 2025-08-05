@@ -19,12 +19,7 @@ class UI {
   }
 
   static shipHover(gameboardElement, startingSquare, axis, length) {
-    // clear gameboard of any previous ship hovers
-    const rowElements = gameboardElement.querySelectorAll(".row");
-    rowElements.forEach((row) => {
-      const squareElements = row.querySelectorAll(".square");
-      squareElements.forEach((square) => square.classList.remove("ship-hover"));
-    });
+    this.clearHoverUI(gameboardElement);
 
     let currentSquare = startingSquare;
 
@@ -37,6 +32,15 @@ class UI {
         axis
       );
     }
+  }
+
+  static clearHoverUI(gameboardElement) {
+    // clear gameboard of any previous ship hovers
+    const rowElements = gameboardElement.querySelectorAll(".row");
+    rowElements.forEach((row) => {
+      const squareElements = row.querySelectorAll(".square");
+      squareElements.forEach((square) => square.classList.remove("ship-hover"));
+    });
   }
 
   static placeShip(gameboardElement, startingSquare, axis, length) {
@@ -53,7 +57,7 @@ class UI {
     }
   }
 
-  static shotFired(targetSquare, outcome) {
+  static receiveAttack(targetSquare, outcome) {
     targetSquare.textContent = "⬤";
     if (outcome === "hit") {
       targetSquare.classList.add("hit");
@@ -96,6 +100,24 @@ class UI {
         `div[data-row="${y}"][data-col= "${Number(x) + 1}"]`
       );
     }
+  }
+
+  static hideShipPlacementUI() {
+    const container = document.querySelector(".ship-placement");
+    container.classList.add("hidden");
+  }
+
+  static showWinnerModal(winner) {
+    const modal = document.querySelector(".winner-modal");
+    modal.showModal();
+
+    const winnerText = modal.querySelector("h1");
+    winnerText.textContent = `${winner} wins!`;
+  }
+
+  static hideWinnerModal() {
+    const modal = document.querySelector(".winner-modal");
+    modal.close();
   }
 }
 

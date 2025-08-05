@@ -12,61 +12,14 @@ class Gameboard {
     this._ships = [];
   }
 
-  receiveAttack(coordinate) {
-    let [yIndex, xIndex] = this.getCoordinateIndeces(coordinate);
-
-    this._grid[yIndex][xIndex]["isHit"] = true;
-    if (this._grid[yIndex][xIndex]["occupant"] !== null) {
-      this._grid[yIndex][xIndex]["occupant"].hit();
-    }
-  }
-
-  getCoordinateIndeces(coordinate) {
-    let yIndex = coordinate.substr(0, 1);
-    yIndex = this.convertLetterToDigit(yIndex);
-    let xIndex = coordinate.substr(1) - 1; // minus 1 for array index starting at 0
-
-    return [yIndex, xIndex];
-  }
-
-  convertLetterToDigit(letter) {
-    switch (letter) {
-      case "A":
-        letter = 0;
-        break;
-      case "B":
-        letter = 1;
-        break;
-      case "C":
-        letter = 2;
-        break;
-      case "D":
-        letter = 3;
-        break;
-      case "E":
-        letter = 4;
-        break;
-      case "F":
-        letter = 5;
-        break;
-      case "G":
-        letter = 6;
-        break;
-      case "H":
-        letter = 7;
-        break;
-      case "I":
-        letter = 8;
-        break;
-      case "J":
-        letter = 9;
-        break;
-
-      default:
-        break;
+  receiveAttack(y, x) {
+    this._grid[y][x]["isHit"] = true;
+    if (this._grid[y][x]["occupant"] !== null) {
+      this._grid[y][x]["occupant"].hit();
+      return "hit";
     }
 
-    return letter;
+    return "miss";
   }
 
   allShipsSunk() {
@@ -79,18 +32,22 @@ class Gameboard {
     return shipsSunk;
   }
 
-  canPlaceShip(x, y, axis, length) {
-    if (!this.isInBounds(x, y, axis, length)) return false;
+  canPlaceShip(y, x, axis, length) {
+    const shipIsInBounds = this.shipIsInBounds(y, x, axis, length);
+    let draftLocationHasNoNeighbours = true;
 
     for (let i = 0; i < length; i++) {
-      if (this.hasNeighbours(x, y)) return false;
+      if (this.squareHasNeighbours(y, x)) {
+        draftLocationHasNoNeighbours = false;
+        break;
+      }
       axis === "y" ? y++ : x++;
     }
 
-    return true;
+    return shipIsInBounds && draftLocationHasNoNeighbours;
   }
 
-  hasNeighbours(xCoord, yCoord) {
+  squareHasNeighbours(yCoord, xCoord) {
     // loops start at coord - 1 to check square before in current axis
 
     yCoord = Number(yCoord);
@@ -108,15 +65,15 @@ class Gameboard {
     }
   }
 
-  isInBounds(x, y, axis, length) {
+  shipIsInBounds(y, x, axis, length) {
     const maxIndex = 9;
-
-    if (axis === "x") {
-      if (Number(x) + length - 1 <= maxIndex) return true; // -1 excludes the starting square
-    }
 
     if (axis === "y") {
       if (Number(y) + length - 1 <= maxIndex) return true;
+    }
+
+    if (axis === "x") {
+      if (Number(x) + length - 1 <= maxIndex) return true; // -1 excludes the starting square
     }
 
     return false;

@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="src/css/styles.css" />
   </head>
   <body>
-    <div>
+    <div class="ship-placement">
       <button class="toggle">Toggle axis</button>
       <h2>Current axis: y</h2>
-      <h3>Place your [ship]</h3>
+      <h3 class="ship-name">Hover over your board to begin ship selection</h3>
     </div>
 
     <section class="boards-container">
@@ -24,5 +24,10 @@
         <article class="gameboard" id="computer"></article>
       </div>
     </section>
+
+    <dialog class="winner-modal">
+      <button>X</button>
+      <h1>Winner</h1>
+    </dialog>
   </body>
 </html>
