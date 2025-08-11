@@ -18,46 +18,64 @@ class UI {
     }
   }
 
-  static shipPlaceHover(gameboardElement, startingSquare, axis, length) {
+  static shipHover(gameboardElement, startingSquare, axis, length) {
+    this.clearHoverUI(gameboardElement);
+
+    let currentSquare = startingSquare;
+
+    for (let i = 0; i < length; i++) {
+      if (currentSquare === null) break;
+      currentSquare.classList.add("ship-hover");
+      currentSquare = this.getNextSquareElement(
+        gameboardElement,
+        currentSquare,
+        axis
+      );
+    }
+  }
+
+  static clearHoverUI(gameboardElement) {
     // clear gameboard of any previous ship hovers
     const rowElements = gameboardElement.querySelectorAll(".row");
     rowElements.forEach((row) => {
       const squareElements = row.querySelectorAll(".square");
       squareElements.forEach((square) => square.classList.remove("ship-hover"));
     });
+  }
 
+  static placeShip(gameboardElement, startingSquare, axis, length) {
     let currentSquare = startingSquare;
 
-    if (axis === "x") {
-      for (let i = 0; i < length; i++) {
-        if (currentSquare === null) break;
-        currentSquare.classList.add("ship-hover");
-        currentSquare = currentSquare.nextElementSibling;
-      }
-    }
-
-    if (axis === "y") {
-      for (let i = 0; i < length; i++) {
-        currentSquare.classList.add("ship-hover");
-        const nextRow = currentSquare.parentElement.nextElementSibling;
-        currentSquare = nextRow.querySelector(
-          `div[data-col= "${currentSquare.getAttribute("data-col")}"]`
-        );
-      }
+    for (let i = 0; i < length; i++) {
+      if (currentSquare === null) break;
+      currentSquare.classList.add("has-ship");
+      currentSquare = this.getNextSquareElement(
+        gameboardElement,
+        currentSquare,
+        axis
+      );
     }
   }
 
-  static squareStyler(squareInfo) {
+  static receiveAttack(targetSquare, outcome) {
+    targetSquare.textContent = "⬤";
+    if (outcome === "hit") {
+      targetSquare.classList.add("hit");
+    } else {
+      targetSquare.classList.add("miss");
+    }
+  }
+
+  static squareStyler(arraySquare) {
     const squareElement = document.createElement("div");
     squareElement.classList.add("square");
 
-    if (squareInfo.occupant !== null && squareInfo.isHit) {
-      squareElement.classList.remove("occupied");
+    if (arraySquare.occupant !== null && arraySquare.isHit) {
       squareElement.classList.add("hit");
     }
 
-    if (squareInfo.occupant !== null) {
-      squareElement.classList.add("occupied");
+    if (arraySquare.occupant !== null) {
+      squareElement.classList.add("has-ship");
     }
     return squareElement;
   }
@@ -66,28 +84,41 @@ class UI {
     const axisHeader = document.querySelector("h2");
     axisHeader.textContent = `Current axis: ${axis}`;
   }
+
+  static getNextSquareElement(gameboardElement, currentSquare, axis) {
+    let [y, x] = [
+      currentSquare.getAttribute("data-row"),
+      currentSquare.getAttribute("data-col"),
+    ];
+
+    if (axis === "y") {
+      return gameboardElement.querySelector(
+        `div[data-row="${Number(y) + 1}"][data-col= "${x}"]`
+      );
+    } else if (axis === "x") {
+      return gameboardElement.querySelector(
+        `div[data-row="${y}"][data-col= "${Number(x) + 1}"]`
+      );
+    }
+  }
+
+  static hideShipPlacementUI() {
+    const container = document.querySelector(".ship-placement");
+    container.classList.add("hidden");
+  }
+
+  static showWinnerModal(winner) {
+    const modal = document.querySelector(".winner-modal");
+    modal.showModal();
+
+    const winnerText = modal.querySelector("h1");
+    winnerText.textContent = `${winner} wins!`;
+  }
+
+  static hideWinnerModal() {
+    const modal = document.querySelector(".winner-modal");
+    modal.close();
+  }
 }
 
-const myGameboard = new Gameboard();
-
-const myContainer = document.querySelector(".gameboard");
-UI.renderBoard(myGameboard, myContainer);
-
-myContainer.addEventListener("mouseover", (e) => {
-  UI.shipPlaceHover(
-    myContainer,
-    e.target,
-    toggleAxis.getAttribute("current-axis"),
-    3
-  );
-});
-
-const toggleAxis = document.querySelector(".toggle");
-toggleAxis.addEventListener("click", () => {
-  if (toggleAxis.getAttribute("current-axis") === "y") {
-    toggleAxis.setAttribute("current-axis", "x");
-  } else {
-    toggleAxis.setAttribute("current-axis", "y");
-  }
-  UI.updateAxis(toggleAxis.getAttribute("current-axis"));
-});
+export default UI;

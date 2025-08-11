@@ -1,70 +1,28 @@
-import Gameboard from "./gameboard";
-import Ship from "./ship";
+import Gameboard from "../src/js/gameboard.js";
+import Ship from "../src/js/ship.js";
 
 const myGameboard = new Gameboard();
-
-test("place ship vertically", () => {
-  myGameboard.placeShip("A1", 2, "y");
-
-  expect(myGameboard._grid[0][0]).toEqual({
-    occupant: { _size: 2, _hits: 0 },
-    isHit: false,
-  });
-  expect(myGameboard._grid[0][0]["occupant"]).toBeInstanceOf(Ship);
-
-  expect(myGameboard._grid[1][0]).toEqual({
-    occupant: { _size: 2, _hits: 0 },
-    isHit: false,
-  });
-  expect(myGameboard._grid[1][0]["occupant"]).toBeInstanceOf(Ship);
-});
-
-test("place ship horizontally", () => {
-  myGameboard.placeShip("A1", 2, "x");
-
-  expect(myGameboard._grid[0][0]).toEqual({
-    occupant: { _size: 2, _hits: 0 },
-    isHit: false,
-  });
-  expect(myGameboard._grid[0][0]["occupant"]).toBeInstanceOf(Ship);
-
-  expect(myGameboard._grid[0][1]).toEqual({
-    occupant: { _size: 2, _hits: 0 },
-    isHit: false,
-  });
-  expect(myGameboard._grid[0][1]["occupant"]).toBeInstanceOf(Ship);
-});
-
-test("place ship at invalid coordinate", () => {
-  expect(() => myGameboard.placeShip("A100", 1, "y")).toThrow(
-    "Invalid coordinate"
-  );
-});
-
-test("convert letter coordinate to grid index", () => {
-  expect(myGameboard.convertLetterToDigit("B")).toBe(1);
-});
+myGameboard._grid[0][0] = { occupant: new Ship(2), isHit: false };
+myGameboard._ships = [new Ship(1), new Ship(2)];
 
 test("receive attack on empty square", () => {
-  let squareCoordinate = "C2";
-  myGameboard.receiveAttack(squareCoordinate);
-  let [yIndex, xIndex] = myGameboard.getCoordinateIndeces(squareCoordinate);
-  expect(myGameboard._grid[yIndex][xIndex]).toEqual({
+  let [y, x] = [9, 9];
+  myGameboard.receiveAttack(x, y);
+  expect(myGameboard._grid[y][x]).toEqual({
     occupant: null,
     isHit: true,
   });
 });
 
 test("receive attack on ship square", () => {
-  let squareCoordinate = "A1";
-  myGameboard.receiveAttack(squareCoordinate);
-  let [yIndex, xIndex] = myGameboard.getCoordinateIndeces(squareCoordinate);
-  expect(myGameboard._grid[yIndex][xIndex]).toEqual({
+  let [y, x] = [0, 0];
+  myGameboard.receiveAttack(y, x);
+  expect(myGameboard._grid[y][x]).toEqual({
     occupant: { _hits: 1, _size: 2 },
     isHit: true,
   });
 
-  expect(myGameboard._grid[yIndex][xIndex]["occupant"].isSunk()).toBeFalsy();
+  expect(myGameboard._grid[y][x]["occupant"].isSunk()).toBeFalsy();
 });
 
 test("keep track of ships on board", () => {
@@ -75,4 +33,26 @@ test("keep track of ships on board", () => {
 
 test("all ships not sunk", () => {
   expect(myGameboard.allShipsSunk()).toBeFalsy();
+});
+
+test("all ships sunk", () => {
+  myGameboard._ships.forEach((ship) => (ship._hits = ship._size));
+
+  expect(myGameboard.allShipsSunk()).toBeTruthy();
+});
+
+test("square has neighbours", () => {
+  expect(myGameboard.squareHasNeighbours(0, 1)).toBeTruthy();
+});
+
+test("square has no neighbours", () => {
+  expect(myGameboard.squareHasNeighbours(7, 7)).toBeFalsy();
+});
+
+test("ship is in bounds", () => {
+  expect(myGameboard.shipIsInBounds(7, 7, "y", 3)).toBeTruthy();
+});
+
+test("ship is out of bounds", () => {
+  expect(myGameboard.shipIsInBounds(7, 7, "x", 4)).toBeFalsy();
 });

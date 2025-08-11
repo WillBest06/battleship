@@ -1,209 +1,25 @@
-import Ship from "./ship.js";
-
 class Gameboard {
   constructor() {
-    const noShip = { occupant: null, isHit: false };
-
-    this._grid = [
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-      [
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-        noShip,
-      ],
-    ];
+    this._grid = [];
+    for (let y = 0; y < 10; y++) {
+      const row = [];
+      for (let x = 0; x < 10; x++) {
+        // creates a new object for each cell so that they are not shared references
+        row.push({ occupant: null, isHit: false });
+      }
+      this._grid.push(row);
+    }
     this._ships = [];
   }
-  placeShip(coordinate, size, direction) {
-    if (!/^[A-J](10|[1-9])$/.test(coordinate))
-      throw new Error("Invalid coordinate");
 
-    let [yIndex, xIndex] = this.getCoordinateIndeces(coordinate);
-
-    const newShip = new Ship(size);
-
-    for (let i = 0; i < size; i++) {
-      this._grid[yIndex][xIndex] = { occupant: newShip, isHit: false };
-
-      if (direction === "y") {
-        yIndex++;
-      } else if ((direction = "x")) {
-        xIndex++;
-      }
+  receiveAttack(y, x) {
+    this._grid[y][x]["isHit"] = true;
+    if (this._grid[y][x]["occupant"] !== null) {
+      this._grid[y][x]["occupant"].hit();
+      return "hit";
     }
 
-    this._ships.push(newShip);
-  }
-
-  receiveAttack(coordinate) {
-    let [yIndex, xIndex] = this.getCoordinateIndeces(coordinate);
-
-    this._grid[yIndex][xIndex]["isHit"] = true;
-    if (this._grid[yIndex][xIndex]["occupant"] !== null) {
-      this._grid[yIndex][xIndex]["occupant"].hit();
-    }
-  }
-
-  getCoordinateIndeces(coordinate) {
-    let yIndex = coordinate.substr(0, 1);
-    yIndex = this.convertLetterToDigit(yIndex);
-    let xIndex = coordinate.substr(1) - 1; // minus 1 for array index starting at 0
-
-    return [yIndex, xIndex];
-  }
-
-  convertLetterToDigit(letter) {
-    switch (letter) {
-      case "A":
-        letter = 0;
-        break;
-      case "B":
-        letter = 1;
-        break;
-      case "C":
-        letter = 2;
-        break;
-      case "D":
-        letter = 3;
-        break;
-      case "E":
-        letter = 4;
-        break;
-      case "F":
-        letter = 5;
-        break;
-      case "G":
-        letter = 6;
-        break;
-      case "H":
-        letter = 7;
-        break;
-      case "I":
-        letter = 8;
-        break;
-      case "J":
-        letter = 9;
-        break;
-
-      default:
-        break;
-    }
-
-    return letter;
+    return "miss";
   }
 
   allShipsSunk() {
@@ -214,6 +30,53 @@ class Gameboard {
     });
 
     return shipsSunk;
+  }
+
+  canPlaceShip(y, x, axis, length) {
+    const shipIsInBounds = this.shipIsInBounds(y, x, axis, length);
+    let draftLocationHasNoNeighbours = true;
+
+    for (let i = 0; i < length; i++) {
+      if (this.squareHasNeighbours(y, x)) {
+        draftLocationHasNoNeighbours = false;
+        break;
+      }
+      axis === "y" ? y++ : x++;
+    }
+
+    return shipIsInBounds && draftLocationHasNoNeighbours;
+  }
+
+  squareHasNeighbours(yCoord, xCoord) {
+    // loops start at coord - 1 to check square before in current axis
+
+    yCoord = Number(yCoord);
+    xCoord = Number(xCoord);
+
+    for (let rowIndex = yCoord - 1; rowIndex <= yCoord + 1; rowIndex++) {
+      for (let colIndex = xCoord - 1; colIndex <= xCoord + 1; colIndex++) {
+        try {
+          if (rowIndex === yCoord && colIndex === xCoord) continue; // square cannot be own neighbour
+          if (this._grid[rowIndex][colIndex]["occupant"] !== null) return true;
+        } catch {
+          continue;
+        }
+      }
+    }
+  }
+
+  shipIsInBounds(y, x, axis, length) {
+    const maxIndex = 9;
+
+    if (axis === "y") {
+      if (Number(y) + length - 1 <= maxIndex) return true;
+    }
+
+    if (axis === "x") {
+      if (Number(x) + length - 1 <= maxIndex) return true; // -1 excludes the starting square
+    }
+
+    return false;
   }
 }
 

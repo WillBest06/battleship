@@ -1,4 +1,4 @@
-import Ship from "./ship";
+import Ship from "../src/js/ship.js";
 
 const myShip = new Ship(3);
 beforeEach(() => {
